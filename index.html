@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arena Sains Kelas 4</title>
+    <style>
+        /* --- Reset & Font Dasar --- */
+        :root {
+            --biru: #3A7AFE;
+            --jingga: #FFB020;
+            --hijau: #2EC27E;
+            --ungu: #6E59A5;
+            --merah: #f44336;
+            --latar: #f0f4f8;
+            --teks: #333;
+            --putih: #ffffff;
+            --abu-muda: #dbe4f0;
+            --bayangan: 0 4px 6px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.1);
+            --bayangan-dalam: inset 0 2px 4px rgba(0,0,0,0.06);
+            --radius-besar: 1.5rem; /* rounded-2xl */
+            --radius-kecil: 0.75rem;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            font-size: 16px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--latar);
+            color: var(--teks);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* --- Utilitas & Aksesibilitas --- */
+        .hidden {
+            display: none !important;
+        }
+
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
+        :focus-visible {
+            outline: 3px solid var(--biru);
+            outline-offset: 3px;
+            border-radius: var(--radius-kecil);
+        }
+
+        /* --- Tombol & Komponen Umum --- */
+        button {
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 600;
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--radius-kecil);
+            border: none;
+            cursor: pointer;
+            transition: transform 150ms ease-out, box-shadow 150ms ease-out;
+            box-shadow: var(--bayangan);
+        }
+
+        button:hover, button:focus-visible {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 10px rgba(0,0,0,0.1), 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        button:active {
+            transform: translateY(1px);
+            box-shadow: var(--bayangan-dalam);
+        }
+
+        .btn-utama {
+            background-color: var(--biru);
+            color: var(--putih);
+        }
+
+        .btn-sekunder {
+            background-color: var(--putih);
+            color: var(--biru);
+            border: 2px solid var(--biru);
+        }
+
+        .btn-hijau {
+            background-color: var(--hijau);
+            color: var(--putih);
+        }
+        
+        .btn-jingga {
+            background-color: var(--jingga);
+            color: var(--putih);
+        }
+
+        .kartu {
+            background-color: var(--putih);
+            border-radius: var(--radius-besar);
+            padding: 1.5rem;
+            box-shadow: var(--bayangan);
+            width: 100%;
+        }
+
+        /* --- Tata Letak Utama --- */
+        .app-header {
+            background-color: var(--putih);
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--bayangan);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .app-header h1 {
+            font-size: 1.5rem;
+            color: var(--ungu);
+        }
+
+        .header-actions button {
+            margin-left: 0.5rem;
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+        }
+
+        .app-main {
+            flex-grow: 1;
+            padding: 1.5rem;
+            display: grid;
+            gap: 1.5rem;
+            grid-template-columns: 1fr;
+            grid-template-areas:
+                "progres"
+                "tantangan"
+                "umpan-balik";
+        }
+
+        @media (min-width: 1024px) {
+            .app-main {
+                grid-template-columns: 300px 1fr;
+                grid-template-areas:
+                    "progres tantangan"
+                    "progres umpan-balik";
+            }
+        }
+
+        .app-footer {
+            text-align: center;
+            padding: 1rem;
+            font-size: 0.8rem;
+            color: #888;
+        }
+
+        /* --- Panel Progres --- */
+        #panel-progres { grid-area: progres; }
+        .profil-pemain {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+        .profil-pemain .avatar {
+            font-size: 4rem;
+            background-color: var(--abu-muda);
+            border-radius: 50%;
+            width: 100px;
+            height: 100px;
+            line-height: 100px;
+            margin: 0 auto 0.5rem;
+        }
+        .profil-pemain #nama-pemain { font-size: 1.25rem; font-weight: bold; }
+        
+        .info-bar { display: flex; justify-content: space-around; font-size: 1.5rem; margin-bottom: 1rem; }
+        
+        .xp-bar-container {
+            width: 100%;
+            background-color: var(--abu-muda);
+            border-radius: 1rem;
+            padding: 0.25rem;
+            margin-bottom: 1.5rem;
+        }
+        #xp-bar {
+            height: 1.25rem;
+            width: 0%;
+            background: linear-gradient(90deg, var(--jingga), #ffd166);
+            border-radius: 0.8rem;
+            transition: width 300ms ease-in-out;
+            text-align: center;
+            color: var(--putih);
+            font-weight: bold;
+            font-size: 0.8rem;
+            line-height: 1.25rem;
+        }
+
+        .level-container h3 { margin-bottom: 0.5rem; }
+        .level-list { list-style: none; }
+        .level-item {
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            border-radius: var(--radius-kecil);
+            background-color: var(--latar);
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 2px solid transparent;
+        }
+        .level-item.active {
+            border-color: var(--ungu);
+            background-color: #e8e4f1;
+        }
+        .level-item.completed {
+            background-color: #e3f4eb;
+            color: #555;
+        }
+        .level-item.locked {
+            color: #999;
+            cursor: not-allowed;
+        }
+        .level-item .stars { color: var(--jingga); }
+
+        /* --- Kartu Tantangan --- */
+        #kartu-tantangan { grid-area: tantangan; }
+        #area-soal { min-height: 150px; }
+        #teks-soal { font-size: 1.25rem; margin-bottom: 1.5rem; }
+        
+        /* Opsi Pilihan Ganda */
+        .pilihan-ganda-container {
+            display: grid;
+            gap: 1rem;
+            grid-template-columns: 1fr;
+        }
+        @media (min-width: 600px) {
+            .pilihan-ganda-container { grid-template-columns: 1fr 1fr; }
+        }
+        .opsi-jawaban {
+            padding: 1rem;
+            border: 2px solid var(--abu-muda);
+            border-radius: var(--radius-kecil);
+            cursor: pointer;
+            transition: all 150ms ease;
+            display: flex;
+            align-items: center;
+        }
+        .opsi-jawaban:hover {
+            border-color: var(--biru);
+            background-color: #eaf2ff;
+        }
+        .opsi-jawaban.selected {
+            background-color: var(--biru);
+            color: var(--putih);
+            border-color: var(--biru);
+        }
+        .opsi-jawaban input[type="radio"] {
+            display: none;
+        }
+        .opsi-jawaban .opsi-huruf {
+            font-weight: bold;
+            margin-right: 1rem;
+            width: 30px;
+            height: 30px;
+            line-height: 30px;
+            text-align: center;
+            border-radius: 50%;
+            background-color: var(--abu-muda);
+            flex-shrink: 0;
+        }
+        .opsi-jawaban.selected .opsi-huruf {
+            background-color: var(--putih);
+            color: var(--biru);
+        }
+
+        /* Opsi Mencocokkan */
+        .mencocokkan-container {
+            display: flex;
+            justify-content: space-between;
+            gap: 1.5rem;
+        }
+        .kolom-cocok {
+            width: 48%;
+            list-style: none;
+        }
+        .item-cocok {
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border: 2px solid var(--abu-muda);
+            border-radius: var(--radius-kecil);
+            cursor: grab;
+            user-select: none;
+        }
+        .item-cocok.dragging {
+            opacity: 0.5;
+            background: #eaf2ff;
+        }
+        .kolom-cocok.kanan .item-cocok {
+            cursor: default;
+        }
+        .placeholder-cocok {
+            height: 60px;
+            background-color: var(--latar);
+            border: 2px dashed var(--abu-muda);
+            border-radius: var(--radius-kecil);
+            margin-bottom: 1rem;
+        }
+
+        /* Opsi Isian Singkat */
+        .isian-singkat-container input {
+            width: 100%;
+            padding: 1rem;
+            font-size: 1.1rem;
+            border: 2px solid var(--abu-muda);
+            border-radius: var(--radius-kecil);
+            box-shadow: var(--bayangan-dalam);
+        }
+        .isian-singkat-container input:focus {
+            border-color: var(--biru);
+            outline: none;
+        }
+        
+        .tombol-aksi {
+            margin-top: 2rem;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        /* --- Panel Umpan Balik --- */
+        #panel-umpan-balik { grid-area: umpan-balik; }
+        #area-umpan-balik {
+            padding: 1.5rem;
+            border-radius: var(--radius-besar);
+            text-align: center;
+            transition: all 300ms ease;
+            min-height: 150px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        #area-umpan-balik.benar {
+            background-color: #e3f4eb;
+            border: 2px solid var(--hijau);
+        }
+        #area-umpan-balik.salah {
+            background-color: #ffebee;
+            border: 2px solid var(--merah);
+        }
+        #area-umpan-balik h3 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        #area-umpan-balik.benar h3 { color: var(--hijau); }
+        #area-umpan-balik.salah h3 { color: var(--merah); }
+        #penjelasan-jawaban { margin-bottom: 1rem; }
+        #fakta-keren {
+            background-color: #fffbe6;
+            border-left: 5px solid var(--jingga);
+            padding: 1rem;
+            border-radius: var(--radius-kecil);
+            text-align: left;
+        }
+
+        /* --- Modal --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            padding: 1rem;
+        }
+        .modal-content {
+            background-color: var(--putih);
+            padding: 2rem;
+            border-radius: var(--radius-besar);
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slide-up 300ms ease-out;
+        }
+        @keyframes slide-up {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .modal-content h2 {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            color: var(--ungu);
+        }
+        
+        /* Modal Onboarding */
+        .pilih-karakter {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 2rem;
+        }
+        .kartu-karakter {
+            text-align: center;
+            padding: 1rem;
+            border: 3px solid transparent;
+            border-radius: var(--radius-besar);
+            cursor: pointer;
+            transition: all 200ms ease;
+        }
+        .kartu-karakter:hover {
+            background-color: var(--latar);
+        }
+        .kartu-karakter.selected {
+            border-color: var(--biru);
+            background-color: #eaf2ff;
+        }
+        .kartu-karakter .avatar {
+            font-size: 4rem;
+            margin-bottom: 0.5rem;
+        }
+        .kartu-karakter p { font-weight: 600; }
+        
+        .cara-main ul {
+            list-style: none;
+            padding-left: 1rem;
+        }
+        .cara-main li {
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+        }
+        .cara-main .langkah-nomor {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--biru);
+            margin-right: 1rem;
+            min-width: 30px;
+        }
+        
+        .tombol-mulai-container {
+            text-align: center;
+            margin-top: 2rem;
+        }
+        #tombol-mulai {
+            font-size: 1.25rem;
+            padding: 1rem 2.5rem;
+        }
+
+        /* Tab Guru */
+        .tab-guru {
+            margin-top: 2rem;
+            border-top: 1px solid var(--abu-muda);
+            padding-top: 1rem;
+        }
+        .tab-guru details summary {
+            cursor: pointer;
+            font-weight: bold;
+            color: var(--ungu);
+        }
+        .tab-guru p { margin: 0.5rem 0; }
+
+    </style>
+</head>
+<body>
+
+    <!-- Header Aplikasi -->
+    <header class="app-header">
+        <h1>Arena Sains Kelas 4</h1>
+        <div class="header-actions">
+            <button id="tombol-bantuan" class="btn-sekunder">Bantuan ❓</button>
+            <button id="tombol-reset" class="btn-sekunder">Reset Progres 🔄</button>
+        </div>
+    </header>
+
+    <!-- Konten Utama Aplikasi -->
+    <main class="app-main">
+        <!-- Panel Progres Pemain -->
+        <aside id="panel-progres" class="kartu">
+            <div class="profil-pemain">
+                <div id="avatar-pemain" class="avatar">🧑‍🔬</div>
+                <h2 id="nama-pemain">Penjelajah Sains</h2>
+            </div>
+            <div class="info-bar">
+                <span id="info-nyawa">❤️❤️❤️</span>
+                <span id="info-kristal">💎 0</span>
+            </div>
+            <div class="xp-bar-container">
+                <div id="xp-bar">XP: 0/100</div>
+            </div>
+            <div class="level-container">
+                <h3>Daftar Level</h3>
+                <ul id="level-list" class="level-list">
+                    <!-- Level akan di-generate oleh JS -->
+                </ul>
+            </div>
+        </aside>
+
+        <!-- Kartu Tantangan (Soal) -->
+        <section id="kartu-tantangan" class="kartu">
+            <div id="area-soal">
+                <h2 id="teks-soal">Selamat datang di Arena Sains! Pilih level untuk memulai.</h2>
+                <div id="area-jawaban"></div>
+            </div>
+            <div id="tombol-aksi-container" class="tombol-aksi hidden">
+                <button id="tombol-cek" class="btn-utama">Cek Jawaban</button>
+                <button id="tombol-petunjuk" class="btn-sekunder">Petunjuk</button>
+            </div>
+        </section>
+
+        <!-- Panel Umpan Balik Jawaban -->
+        <section id="panel-umpan-balik" class="kartu">
+            <div id="area-umpan-balik" aria-live="polite">
+                <h3>Hasil Jawaban</h3>
+                <p id="penjelasan-jawaban">Jawabanmu akan diperiksa di sini. Semoga berhasil!</p>
+                <div id="fakta-keren-container" class="hidden">
+                    <p id="fakta-keren"><strong>💡 Fakta Keren:</strong> </p>
+                </div>
+                 <button id="tombol-lanjut" class="btn-hijau hidden">Lanjut</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer Aplikasi -->
+    <footer class="app-footer">
+        <p>Arena Sains v1.0 | Dibuat dengan ❤️ untuk pendidikan Indonesia.</p>
+    </footer>
+
+    <!-- Modal Onboarding (Pertama Kali Main) -->
+    <div id="modal-onboarding" class="modal-overlay">
+        <div class="modal-content">
+            <h2>Selamat Datang di Arena Sains!</h2>
+            <p>Pilih karakter penjelajahmu:</p>
+            <div class="pilih-karakter">
+                <div class="kartu-karakter selected" data-char="🧑‍🔬" data-name="Ahli Kimia">
+                    <div class="avatar">🧑‍🔬</div>
+                    <p>Ahli Kimia</p>
+                </div>
+                <div class="kartu-karakter" data-char="🔭" data-name="Astronom">
+                    <div class="avatar">🔭</div>
+                    <p>Astronom</p>
+                </div>
+                <div class="kartu-karakter" data-char="🌱" data-name="Ahli Botani">
+                    <div class="avatar">🌱</div>
+                    <p>Ahli Botani</p>
+                </div>
+            </div>
+            <div class="cara-main">
+                <h3>Cara Bermain:</h3>
+                <ul>
+                    <li><span class="langkah-nomor">1.</span> Pilih level materi untuk mulai belajar.</li>
+                    <li><span class="langkah-nomor">2.</span> Jawab pertanyaan untuk mendapatkan XP dan Kristal Energi 💎.</li>
+                    <li><span class="langkah-nomor">3.</span> Kalahkan "Monster Soal" di akhir setiap level untuk lanjut!</li>
+                </ul>
+            </div>
+            <div class="tombol-mulai-container">
+                <button id="tombol-mulai" class="btn-utama">Mulai Bertualang</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Bantuan -->
+    <div id="modal-bantuan" class="modal-overlay hidden">
+        <div class="modal-content">
+            <h2>Bantuan Materi</h2>
+            <p>Berikut rangkuman singkat materi yang akan kamu pelajari:</p>
+            <div id="konten-bantuan">
+                <h4>Level 1: Bentuk-bentuk Energi</h4>
+                <p>Energi ada di mana-mana! Ada energi gerak (kinetik �), energi karena posisi (potensial 🎈), energi panas (🔥), energi cahaya (💡), energi bunyi (🎵), dan energi kimia (🍎).</p>
+                <h4>Level 2: Perubahan Energi</h4>
+                <p>Energi tidak bisa hilang, tapi bisa berubah bentuk! Contoh: Kipas angin mengubah energi listrik menjadi energi gerak. Senter mengubah energi kimia dari baterai menjadi energi cahaya.</p>
+                <h4>Level 3: Sumber Energi</h4>
+                <p>Sumber energi ada yang bisa diperbarui (matahari ☀️, air 💧, angin 💨) dan tidak bisa diperbarui (minyak bumi ⛽, batu bara).</p>
+                <h4>Level 4: Fotosintesis</h4>
+                <p>Tumbuhan memasak makanannya sendiri! Proses ini disebut fotosintesis. Tumbuhan butuh cahaya matahari ☀️, air 💧, dan karbon dioksida untuk membuat makanan (gula) dan oksigen.</p>
+            </div>
+            <div class="tombol-mulai-container">
+                <button id="tombol-tutup-bantuan" class="btn-sekunder">Tutup</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal Lembar Guru -->
+    <div id="modal-guru" class="modal-overlay hidden">
+        <div class="modal-content">
+            <h2>Lembar Guru (Ringkasan Progres)</h2>
+            <div id="konten-guru">
+                <p><strong>Waktu Belajar Total:</strong> <span id="guru-waktu">0 menit</span></p>
+                <p><strong>Level Tertinggi:</strong> <span id="guru-level">Belum ada</span></p>
+                <p><strong>Akurasi Jawaban:</strong> <span id="guru-akurasi">0%</span></p>
+                <p><strong>Konsep yang Sering Salah:</strong> <span id="guru-konsep-salah">Belum ada data</span></p>
+            </div>
+            <div class="tombol-aksi">
+                <button id="tombol-unduh-rekap" class="btn-hijau">Unduh Rekap (JSON)</button>
+                <button id="tombol-tutup-guru" class="btn-sekunder">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    // Namespace untuk game agar tidak mengotori global scope
+    const ArenaSains = {
+        // --- State & Konfigurasi Game ---
+        state: {
+            profile: {
+                character: '🧑‍🔬',
+                name: 'Ahli Kimia',
+            },
+            progress: {
+                currentLevelId: null,
+                currentQuestionIndex: 0,
+                xp: 0,
+                lives: 3,
+                crystals: 0,
+                combo: 0,
+                levels: {} // { 'level-1': { status: 'unlocked', score: 0, stars: 0 } }
+            },
+            settings: {
+                firstTime: true,
+            },
+            gameStartTime: null,
+            totalCorrect: 0,
+            totalAnswered: 0,
+            mistakes: {}
+        },
+
+        config: {
+            xpPerCorrect: 20,
+            xpPerLevel: 100,
+            livesStart: 3,
+            storageKeys: {
+                profile: 'as_v1_profile',
+                progress: 'as_v1_progress',
+                settings: 'as_v1_settings'
+            },
+            levels: [
+                { id: 'level-1', name: 'Bentuk-bentuk Energi' },
+                { id: 'level-2', name: 'Perubahan Energi' },
+                { id: 'level-3', name: 'Sumber Energi' },
+                { id: 'level-4', name: 'Fotosintesis' },
+            ]
+        },
+
+        // --- Bank Soal ---
+        QUESTION_BANK: [
+            // Level 1: Bentuk-bentuk Energi
+            { id: 101, level: 'level-1', type: 'multiple-choice', question: 'Energi yang dimiliki oleh benda yang bergerak disebut energi...', options: ['Potensial', 'Kinetik', 'Kimia', 'Bunyi'], answer: 'Kinetik', hint: 'Pikirkan kata "gerak".', fact: 'Kata "kinetik" berasal dari bahasa Yunani "kinesis" yang artinya gerak.' },
+            { id: 102, level: 'level-1', type: 'multiple-choice', question: 'Saat kamu meregangkan karet gelang, karet tersebut menyimpan energi...', options: ['Panas', 'Cahaya', 'Potensial', 'Bunyi'], answer: 'Potensial', hint: 'Energi ini "disimpan" dan siap dilepaskan.', fact: 'Energi potensial pada karet gelang disebut energi potensial elastis.' },
+            { id: 103, level: 'level-1', type: 'fill-in', question: 'Sumber energi panas terbesar di tata surya kita adalah ____.', answer: 'matahari', hint: 'Benda langit yang menyinari bumi di siang hari.', fact: 'Suhu permukaan Matahari sekitar 5.500 derajat Celsius!' },
+            { id: 104, level: 'level-1', type: 'multiple-choice', question: 'Gitar yang dipetik menghasilkan energi...', options: ['Listrik', 'Kimia', 'Cahaya', 'Bunyi'], answer: 'Bunyi', hint: 'Energi ini bisa kita dengar.', fact: 'Bunyi merambat melalui getaran di udara, air, atau benda padat.' },
+            { id: 105, level: 'level-1', type: 'multiple-choice', question: 'Makanan yang kita makan mengandung energi...', options: ['Kimia', 'Nuklir', 'Mekanik', 'Panas'], answer: 'Kimia', hint: 'Energi ini dilepaskan saat tubuh kita "mencerna" makanan.', fact: 'Energi kimia dalam makanan diukur dalam satuan kalori.' },
+            { id: 106, level: 'level-1', type: 'fill-in', question: 'Lampu di rumahmu menghasilkan energi cahaya dan energi ____.', answer: 'panas', hint: 'Coba sentuh lampu yang sudah lama menyala, terasa apa?', fact: 'Lampu pijar lebih banyak menghasilkan panas daripada cahaya, sedangkan lampu LED lebih efisien.' },
+            { id: 107, level: 'level-1', type: 'multiple-choice', question: 'Air terjun yang deras memiliki energi...', options: ['Kimia', 'Kinetik', 'Nuklir', 'Bunyi'], answer: 'Kinetik', hint: 'Airnya bergerak dengan sangat cepat.', fact: 'Energi dari air terjun bisa diubah menjadi listrik menggunakan turbin dan generator.' },
+            { id: 108, level: 'level-1', type: 'multiple-choice', question: 'Baterai menyimpan energi dalam bentuk...', options: ['Panas', 'Cahaya', 'Kimia', 'Gerak'], answer: 'Kimia', hint: 'Sama seperti makanan untuk tubuh kita.', fact: 'Reaksi kimia di dalam baterai menghasilkan aliran listrik.' },
+            { id: 109, level: 'level-1', type: 'fill-in', question: 'Energi yang dihasilkan oleh getaran suatu benda disebut energi ____.', answer: 'bunyi', hint: 'Gendang ditabuh, senar dipetik, pita suara bergetar.', fact: 'Bunyi tidak bisa merambat di ruang hampa karena tidak ada medium untuk getarannya.' },
+            { id: 110, level: 'level-1', type: 'multiple-choice', question: 'Contoh benda yang memiliki energi potensial gravitasi adalah...', options: ['Mobil berjalan', 'Air mendidih', 'Buah di atas pohon', 'Lilin menyala'], answer: 'Buah di atas pohon', hint: 'Benda ini punya potensi untuk jatuh karena ketinggiannya.', fact: 'Semakin tinggi dan semakin berat suatu benda, semakin besar energi potensial gravitasinya.' },
+            
+            // Level 2: Perubahan Energi
+            { id: 201, level: 'level-2', type: 'multiple-choice', question: 'Saat menyalakan televisi, terjadi perubahan energi dari listrik menjadi...', options: ['Panas dan Kimia', 'Gerak dan Bunyi', 'Cahaya dan Bunyi', 'Kimia dan Cahaya'], answer: 'Cahaya dan Bunyi', hint: 'Apa yang kamu lihat dan dengar dari TV?', fact: 'Televisi juga menghasilkan sedikit energi panas sebagai efek samping.' },
+            { id: 202, level: 'level-2', type: 'fill-in', question: 'Kipas angin mengubah energi listrik menjadi energi ____.', answer: 'gerak', hint: 'Baling-baling kipasnya melakukan apa?', fact: 'Gerakan baling-baling kipas mendorong udara sehingga kita merasa sejuk.' },
+            { id: 203, level: 'level-2', type: 'multiple-choice', question: 'Saat kita bertepuk tangan, energi gerak berubah menjadi energi...', options: ['Bunyi dan Panas', 'Cahaya dan Listrik', 'Kimia dan Bunyi', 'Potensial dan Panas'], answer: 'Bunyi dan Panas', hint: 'Kamu bisa mendengarnya, dan jika diulang terus menerus tanganmu akan terasa hangat.', fact: 'Hampir setiap perubahan energi menghasilkan sedikit energi panas.' },
+            { id: 204, level: 'level-2', type: 'multiple-choice', question: 'Panel surya mengubah energi cahaya matahari menjadi energi...', options: ['Kimia', 'Listrik', 'Gerak', 'Nuklir'], answer: 'Listrik', hint: 'Alat ini sering dipasang di atap rumah untuk menghasilkan listrik.', fact: 'Panel surya terbuat dari bahan semikonduktor seperti silikon.' },
+            { id: 205, level: 'level-2', type: 'fill-in', question: 'Saat mengerem sepeda, energi gerak berubah menjadi energi ____ karena gesekan.', answer: 'panas', hint: 'Gesekan antara kampas rem dan roda menghasilkan apa?', fact: 'Inilah sebabnya rem pada mobil balap bisa menjadi sangat panas hingga berpijar.' },
+            { id: 206, level: 'level-2', type: 'multiple-choice', question: 'Proses fotosintesis pada tumbuhan mengubah energi cahaya menjadi energi...', options: ['Listrik', 'Gerak', 'Kimia', 'Panas'], answer: 'Kimia', hint: 'Energi ini disimpan dalam bentuk makanan bagi tumbuhan.', fact: 'Energi kimia hasil fotosintesis disimpan dalam bentuk gula (glukosa).' },
+            { id: 207, level: 'level-2', type: 'multiple-choice', question: 'Setrika mengubah energi listrik menjadi energi...', options: ['Panas', 'Cahaya', 'Bunyi', 'Gerak'], answer: 'Panas', hint: 'Fungsi utama setrika adalah untuk melicinkan pakaian.', fact: 'Elemen pemanas di dalam setrika adalah sebuah resistor yang menjadi sangat panas saat dialiri listrik.' },
+            { id: 208, level: 'level-2', type: 'fill-in', question: 'Dinamo sepeda mengubah energi gerak dari roda menjadi energi ____ untuk menyalakan lampu.', answer: 'listrik', hint: 'Lampu sepeda bisa menyala tanpa baterai karena alat ini.', fact: 'Dinamo bekerja menggunakan prinsip induksi elektromagnetik.' },
+            { id: 209, level: 'level-2', type: 'multiple-choice', question: 'Saat menyalakan korek api, energi ____ dari gesekan berubah menjadi energi panas dan cahaya.', options: ['Potensial', 'Gerak', 'Kimia', 'Listrik'], answer: 'Gerak', hint: 'Kamu perlu menggesekkan korek api terlebih dahulu.', fact: 'Gesekan menghasilkan panas yang cukup untuk memicu reaksi kimia pada ujung korek api.' },
+            { id: 210, level: 'level-2', type: 'multiple-choice', question: 'Blender bekerja dengan mengubah energi listrik menjadi energi...', options: ['Kimia', 'Panas', 'Bunyi', 'Gerak'], answer: 'Gerak', hint: 'Pisau di dalam blender berputar sangat cepat.', fact: 'Selain energi gerak, blender juga menghasilkan energi bunyi yang cukup kencang.' },
+
+            // Level 3: Sumber Energi
+            { id: 301, level: 'level-3', type: 'multiple-choice', question: 'Berikut ini yang termasuk sumber energi yang tidak dapat diperbarui adalah...', options: ['Angin', 'Air', 'Matahari', 'Minyak Bumi'], answer: 'Minyak Bumi', hint: 'Sumber energi ini berasal dari fosil dan butuh jutaan tahun untuk terbentuk.', fact: 'Minyak bumi, batu bara, dan gas alam disebut bahan bakar fosil.' },
+            { id: 302, level: 'level-3', type: 'multiple-choice', question: 'Sumber energi utama yang digunakan oleh Pembangkit Listrik Tenaga Air (PLTA) adalah...', options: ['Angin', 'Uap', 'Gerak Air', 'Panas Bumi'], answer: 'Gerak Air', hint: 'Namanya saja sudah Pembangkit Listrik Tenaga...', fact: 'PLTA memanfaatkan energi potensial air di bendungan yang diubah menjadi energi kinetik untuk memutar turbin.' },
+            { id: 303, level: 'level-3', type: 'fill-in', question: 'Sumber energi yang ramah lingkungan dan tidak akan habis disebut sumber energi ____.', answer: 'terbarukan', hint: 'Kata lainnya adalah dapat diperbarui.', fact: 'Contoh energi terbarukan adalah surya, angin, air, panas bumi, dan biomassa.' },
+            { id: 304, level: 'level-3', type: 'multiple-choice', question: 'Bahan bakar seperti bensin dan solar berasal dari...', options: ['Tumbuhan', 'Angin', 'Minyak Bumi', 'Air'], answer: 'Minyak Bumi', hint: 'Bahan bakar ini digunakan untuk kendaraan bermotor.', fact: 'Minyak bumi mentah harus diolah di kilang minyak untuk menjadi berbagai jenis bahan bakar.' },
+            { id: 305, level: 'level-3', type: 'multiple-choice', question: 'Kincir angin raksasa digunakan untuk menghasilkan listrik dari energi...', options: ['Air', 'Angin', 'Matahari', 'Panas'], answer: 'Angin', hint: 'Kincir ini berputar karena ditiup oleh...', fact: 'Pembangkit Listrik Tenaga Bayu (PLTB) adalah sebutan untuk pembangkit yang menggunakan energi angin.' },
+            { id: 306, level: 'level-3', type: 'fill-in', question: 'Batu bara adalah contoh sumber energi yang berasal dari ____.', answer: 'fosil', hint: 'Sama seperti minyak bumi, berasal dari sisa-sisa makhluk hidup purba.', fact: 'Batu bara terbentuk dari sisa-sisa tumbuhan purba yang terkubur selama jutaan tahun.' },
+            { id: 307, level: 'level-3', type: 'multiple-choice', question: 'Energi yang berasal dari panas di dalam perut bumi disebut...', options: ['Energi Surya', 'Energi Geotermal', 'Energi Nuklir', 'Energi Biomassa'], answer: 'Energi Geotermal', hint: '"Geo" artinya bumi, dan "termal" artinya panas.', fact: 'Indonesia memiliki potensi energi geotermal yang sangat besar karena terletak di Cincin Api Pasifik.' },
+            { id: 308, level: 'level-3', type: 'multiple-choice', question: 'Mengapa kita harus menghemat sumber energi yang tidak dapat diperbarui?', options: ['Karena harganya mahal', 'Karena jumlahnya terbatas dan akan habis', 'Karena sulit ditemukan', 'Karena tidak ramah lingkungan saja'], answer: 'Karena jumlahnya terbatas dan akan habis', hint: 'Pikirkan arti dari "tidak dapat diperbarui".', fact: 'Selain akan habis, pembakaran bahan bakar fosil juga menghasilkan polusi udara.' },
+            { id: 309, level: 'level-3', type: 'fill-in', question: 'Energi yang berasal dari sisa-sisa makhluk hidup seperti kotoran hewan atau sampah organik disebut ____.', answer: 'biomassa', hint: '"Bio" artinya hidup.', fact: 'Biomassa bisa diubah menjadi biogas yang dapat digunakan untuk memasak.' },
+            { id: 310, level: 'level-3', type: 'multiple-choice', question: 'Sumber energi terbesar bagi kehidupan di Bumi adalah...', options: ['Minyak Bumi', 'Air', 'Matahari', 'Angin'], answer: 'Matahari', hint: 'Tanpa energi ini, tidak akan ada tumbuhan dan Bumi akan sangat dingin.', fact: 'Semua energi di Bumi, termasuk bahan bakar fosil, pada dasarnya berasal dari energi Matahari.' },
+            
+            // Level 4: Fotosintesis
+            { id: 401, level: 'level-4', type: 'multiple-choice', question: 'Proses tumbuhan membuat makanannya sendiri disebut...', options: ['Respirasi', 'Evaporasi', 'Fotosintesis', 'Adaptasi'], answer: 'Fotosintesis', hint: '"Foto" artinya cahaya, "sintesis" artinya membuat.', fact: 'Fotosintesis artinya "membuat dengan cahaya".' },
+            { id: 402, level: 'level-4', type: 'multiple-choice', question: 'Bagian tumbuhan yang menjadi tempat utama terjadinya fotosintesis adalah...', options: ['Akar', 'Batang', 'Bunga', 'Daun'], answer: 'Daun', hint: 'Bagian ini biasanya berwarna hijau dan lebar untuk menangkap cahaya.', fact: 'Warna hijau pada daun disebabkan oleh zat yang disebut klorofil.' },
+            { id: 403, level: 'level-4', type: 'fill-in', question: 'Zat hijau daun yang berfungsi menangkap energi cahaya matahari disebut ____.', answer: 'klorofil', hint: 'Zat ini yang membuat daun berwarna hijau.', fact: 'Klorofil sering disebut sebagai "dapur" tumbuhan.' },
+            { id: 404, level: 'level-4', type: 'multiple-choice', question: 'Selain cahaya matahari dan air, fotosintesis juga membutuhkan gas...', options: ['Oksigen', 'Nitrogen', 'Karbon dioksida', 'Hidrogen'], answer: 'Karbon dioksida', hint: 'Gas ini kita hembuskan saat bernapas.', fact: 'Tumbuhan membantu membersihkan udara dengan menyerap karbon dioksida.' },
+            { id: 405, level: 'level-4', type: 'multiple-choice', question: 'Hasil dari proses fotosintesis yang digunakan sebagai makanan oleh tumbuhan adalah...', options: ['Oksigen', 'Air', 'Gula (Glukosa)', 'Karbon dioksida'], answer: 'Gula (Glukosa)', hint: 'Hasil ini rasanya manis dan menjadi sumber energi bagi tumbuhan.', fact: 'Kelebihan gula akan disimpan tumbuhan dalam bentuk buah, umbi, atau biji.' },
+            { id: 406, level: 'level-4', type: 'fill-in', question: 'Gas yang dihasilkan dari fotosintesis dan sangat penting bagi pernapasan manusia adalah ____.', answer: 'oksigen', hint: 'Gas ini yang kita hirup saat bernapas.', fact: 'Hutan sering disebut "paru-paru dunia" karena menghasilkan banyak oksigen.' },
+            { id: 407, level: 'level-4', type: 'multiple-choice', question: 'Air untuk proses fotosintesis diserap oleh tumbuhan melalui...', options: ['Daun', 'Bunga', 'Batang', 'Akar'], answer: 'Akar', hint: 'Bagian tumbuhan yang berada di dalam tanah.', fact: 'Air dan mineral dari tanah diangkut dari akar ke daun melalui batang.' },
+            { id: 408, level: 'level-4', type: 'multiple-choice', question: 'Fotosintesis paling banyak terjadi pada waktu...', options: ['Pagi hari', 'Siang hari', 'Sore hari', 'Malam hari'], answer: 'Siang hari', hint: 'Kapan cahaya matahari paling terang dan banyak?', fact: 'Meskipun begitu, proses di dalam tumbuhan terus berjalan sepanjang hari.' },
+            { id: 409, level: 'level-4', type: 'multiple-choice', question: 'Hewan dan manusia mendapatkan energi secara tidak langsung dari fotosintesis dengan cara...', options: ['Berfotosintesis sendiri', 'Memakan tumbuhan atau hewan lain', 'Menyerap cahaya matahari', 'Minum air'], answer: 'Memakan tumbuhan atau hewan lain', hint: 'Pikirkan tentang rantai makanan.', fact: 'Semua energi dalam rantai makanan pada akhirnya berasal dari matahari yang ditangkap oleh tumbuhan.' },
+            { id: 410, level: 'level-4', type: 'fill-in', question: 'Mulut daun tempat keluar masuknya gas karbon dioksida dan oksigen disebut ____.', answer: 'stomata', hint: 'Berasal dari bahasa Yunani yang artinya "mulut".', fact: 'Stomata bisa membuka dan menutup untuk mengatur penguapan air.' },
+        ],
+        
+        // --- Cache DOM Elements ---
+        elements: {},
+        cacheElements: function() {
+            this.elements.header = document.querySelector('.app-header');
+            this.elements.main = document.querySelector('.app-main');
+            this.elements.footer = document.querySelector('.app-footer');
+            this.elements.avatarPemain = document.getElementById('avatar-pemain');
+            this.elements.namaPemain = document.getElementById('nama-pemain');
+            this.elements.infoNyawa = document.getElementById('info-nyawa');
+            this.elements.infoKristal = document.getElementById('info-kristal');
+            this.elements.xpBar = document.getElementById('xp-bar');
+            this.elements.levelList = document.getElementById('level-list');
+            this.elements.teksSoal = document.getElementById('teks-soal');
+            this.elements.areaJawaban = document.getElementById('area-jawaban');
+            this.elements.tombolAksiContainer = document.getElementById('tombol-aksi-container');
+            this.elements.tombolCek = document.getElementById('tombol-cek');
+            this.elements.tombolPetunjuk = document.getElementById('tombol-petunjuk');
+            this.elements.areaUmpanBalik = document.getElementById('area-umpan-balik');
+            this.elements.penjelasanJawaban = document.getElementById('penjelasan-jawaban');
+            this.elements.faktaKerenContainer = document.getElementById('fakta-keren-container');
+            this.elements.faktaKeren = document.getElementById('fakta-keren');
+            this.elements.tombolLanjut = document.getElementById('tombol-lanjut');
+            this.elements.modalOnboarding = document.getElementById('modal-onboarding');
+            this.elements.kartuKarakter = document.querySelectorAll('.kartu-karakter');
+            this.elements.tombolMulai = document.getElementById('tombol-mulai');
+            this.elements.modalBantuan = document.getElementById('modal-bantuan');
+            this.elements.tombolBantuan = document.getElementById('tombol-bantuan');
+            this.elements.tombolTutupBantuan = document.getElementById('tombol-tutup-bantuan');
+            this.elements.tombolReset = document.getElementById('tombol-reset');
+        },
+
+        // --- Inisialisasi Game ---
+        init: function() {
+            this.cacheElements();
+            this.bindEvents();
+            this.loadState();
+
+            if (this.state.settings.firstTime) {
+                this.elements.modalOnboarding.classList.remove('hidden');
+            } else {
+                this.elements.modalOnboarding.classList.add('hidden');
+                this.startGame();
+            }
+        },
+
+        // --- Event Binding ---
+        bindEvents: function() {
+            this.elements.kartuKarakter.forEach(card => {
+                card.addEventListener('click', () => this.selectCharacter(card));
+            });
+            this.elements.tombolMulai.addEventListener('click', () => this.finishOnboarding());
+            this.elements.tombolBantuan.addEventListener('click', () => this.elements.modalBantuan.classList.remove('hidden'));
+            this.elements.tombolTutupBantuan.addEventListener('click', () => this.elements.modalBantuan.classList.add('hidden'));
+            this.elements.tombolReset.addEventListener('click', () => this.resetProgress());
+            this.elements.tombolCek.addEventListener('click', () => this.checkAnswer());
+            this.elements.tombolLanjut.addEventListener('click', () => this.nextQuestion());
+            this.elements.tombolPetunjuk.addEventListener('click', () => this.giveHint());
+            this.elements.levelList.addEventListener('click', (e) => {
+                if(e.target && e.target.closest('.level-item')) {
+                    this.selectLevel(e.target.closest('.level-item').dataset.levelId);
+                }
+            });
+        },
+        
+        // --- Logika Onboarding & Setup ---
+        selectCharacter: function(selectedCard) {
+            this.elements.kartuKarakter.forEach(card => card.classList.remove('selected'));
+            selectedCard.classList.add('selected');
+            this.state.profile.character = selectedCard.dataset.char;
+            this.state.profile.name = selectedCard.dataset.name;
+        },
+
+        finishOnboarding: function() {
+            this.state.settings.firstTime = false;
+            this.elements.modalOnboarding.classList.add('hidden');
+            this.saveState();
+            this.startGame();
+        },
+
+        startGame: function() {
+            this.state.gameStartTime = new Date();
+            this.updateUI();
+            this.renderLevelList();
+        },
+
+        // --- Manajemen State (Local Storage) ---
+        saveState: function() {
+            localStorage.setItem(this.config.storageKeys.profile, JSON.stringify(this.state.profile));
+            localStorage.setItem(this.config.storageKeys.progress, JSON.stringify(this.state.progress));
+            localStorage.setItem(this.config.storageKeys.settings, JSON.stringify(this.state.settings));
+        },
+
+        loadState: function() {
+            const profile = localStorage.getItem(this.config.storageKeys.profile);
+            const progress = localStorage.getItem(this.config.storageKeys.progress);
+            const settings = localStorage.getItem(this.config.storageKeys.settings);
+
+            if (profile) this.state.profile = JSON.parse(profile);
+            if (progress) this.state.progress = JSON.parse(progress);
+            if (settings) this.state.settings = JSON.parse(settings);
+            
+            // Inisialisasi level jika belum ada
+            this.config.levels.forEach((level, index) => {
+                if (!this.state.progress.levels[level.id]) {
+                    this.state.progress.levels[level.id] = {
+                        status: index === 0 ? 'unlocked' : 'locked',
+                        score: 0,
+                        stars: 0
+                    };
+                }
+            });
+        },
+
+        resetProgress: function() {
+            if (confirm('Apakah kamu yakin ingin mengulang semua progres?')) {
+                localStorage.removeItem(this.config.storageKeys.profile);
+                localStorage.removeItem(this.config.storageKeys.progress);
+                localStorage.removeItem(this.config.storageKeys.settings);
+                window.location.reload();
+            }
+        },
+
+        // --- Render & Update UI ---
+        updateUI: function() {
+            this.elements.avatarPemain.textContent = this.state.profile.character;
+            this.elements.namaPemain.textContent = this.state.profile.name;
+            this.elements.infoNyawa.textContent = '❤️'.repeat(this.state.progress.lives);
+            this.elements.infoKristal.textContent = `💎 ${this.state.progress.crystals}`;
+            
+            const xpForLevel = this.state.progress.xp % this.config.xpPerLevel;
+            const xpPercentage = (xpForLevel / this.config.xpPerLevel) * 100;
+            this.elements.xpBar.style.width = `${xpPercentage}%`;
+            this.elements.xpBar.textContent = `XP: ${xpForLevel}/${this.config.xpPerLevel}`;
+        },
+
+        renderLevelList: function() {
+            this.elements.levelList.innerHTML = '';
+            this.config.levels.forEach(level => {
+                const levelData = this.state.progress.levels[level.id];
+                const li = document.createElement('li');
+                li.classList.add('level-item');
+                li.dataset.levelId = level.id;
+                
+                let statusIcon = '🔒';
+                if (levelData.status === 'unlocked') {
+                    li.classList.add('unlocked');
+                    statusIcon = '▶️';
+                }
+                if (levelData.status === 'completed') {
+                    li.classList.add('completed');
+                    statusIcon = '✅';
+                }
+                 if (levelData.status === 'locked') {
+                    li.classList.add('locked');
+                }
+                if (this.state.progress.currentLevelId === level.id) {
+                    li.classList.add('active');
+                }
+                
+                const stars = '⭐'.repeat(levelData.stars);
+                
+                li.innerHTML = `
+                    <span>${statusIcon} ${level.name}</span>
+                    <span class="stars">${stars}</span>
+                `;
+                this.elements.levelList.appendChild(li);
+            });
+        },
+
+        // --- Logika Game ---
+        selectLevel: function(levelId) {
+            if (this.state.progress.levels[levelId].status === 'locked') {
+                alert('Selesaikan level sebelumnya dulu ya!');
+                return;
+            }
+            this.state.progress.currentLevelId = levelId;
+            this.state.progress.currentQuestionIndex = 0;
+            this.renderLevelList();
+            this.renderQuestion();
+        },
+
+        renderQuestion: function() {
+            this.clearFeedback();
+            const levelId = this.state.progress.currentLevelId;
+            if (!levelId) return;
+
+            const questionsForLevel = this.QUESTION_BANK.filter(q => q.level === levelId);
+            const questionIndex = this.state.progress.currentQuestionIndex;
+            
+            if (questionIndex >= questionsForLevel.length) {
+                this.finishLevel();
+                return;
+            }
+
+            const question = questionsForLevel[questionIndex];
+            this.currentQuestion = question; // Simpan soal saat ini
+            
+            this.elements.teksSoal.textContent = `(${questionIndex + 1}/${questionsForLevel.length}) ${question.question}`;
+            this.elements.areaJawaban.innerHTML = '';
+
+            switch (question.type) {
+                case 'multiple-choice':
+                    this.renderMultipleChoice(question);
+                    break;
+                case 'fill-in':
+                    this.renderFillIn(question);
+                    break;
+            }
+            this.elements.tombolAksiContainer.classList.remove('hidden');
+        },
+        
+        renderMultipleChoice: function(question) {
+            const container = document.createElement('div');
+            container.className = 'pilihan-ganda-container';
+            question.options.forEach((option, index) => {
+                const label = document.createElement('label');
+                label.className = 'opsi-jawaban';
+                const charCode = 65 + index; // A, B, C, D
+                label.innerHTML = `
+                    <input type="radio" name="answer" value="${option}">
+                    <span class="opsi-huruf">${String.fromCharCode(charCode)}</span>
+                    <span class="opsi-teks">${option}</span>
+                `;
+                label.addEventListener('click', () => {
+                    container.querySelectorAll('.opsi-jawaban').forEach(l => l.classList.remove('selected'));
+                    label.classList.add('selected');
+                });
+                container.appendChild(label);
+            });
+            this.elements.areaJawaban.appendChild(container);
+        },
+        
+        renderFillIn: function(question) {
+            const container = document.createElement('div');
+            container.className = 'isian-singkat-container';
+            container.innerHTML = `<input type="text" id="fill-in-answer" placeholder="Ketik jawabanmu di sini...">`;
+            this.elements.areaJawaban.appendChild(container);
+        },
+
+        checkAnswer: function() {
+            const question = this.currentQuestion;
+            let userAnswer;
+            let isCorrect = false;
+
+            if (question.type === 'multiple-choice') {
+                const selected = this.elements.areaJawaban.querySelector('input[name="answer"]:checked');
+                if (selected) {
+                    userAnswer = selected.value;
+                }
+            } else if (question.type === 'fill-in') {
+                const input = document.getElementById('fill-in-answer');
+                if (input) {
+                    userAnswer = input.value.trim().toLowerCase();
+                }
+            }
+
+            if (userAnswer) {
+                if (question.type === 'fill-in') {
+                    isCorrect = userAnswer === question.answer.toLowerCase();
+                } else {
+                    isCorrect = userAnswer === question.answer;
+                }
+            }
+            
+            this.state.totalAnswered++;
+            if (isCorrect) {
+                this.state.totalCorrect++;
+                this.state.progress.xp += this.config.xpPerCorrect;
+                this.state.progress.crystals += 1;
+                this.state.progress.combo++;
+                this.showFeedback(true, `Jawabanmu benar!`, question.fact);
+            } else {
+                this.state.progress.lives--;
+                this.state.progress.combo = 0;
+                // Catat kesalahan
+                const topic = this.config.levels.find(l => l.id === question.level).name;
+                this.state.mistakes[topic] = (this.state.mistakes[topic] || 0) + 1;
+                
+                this.showFeedback(false, `Jawaban yang benar adalah: <strong>${question.answer}</strong>`, question.fact);
+                if (this.state.progress.lives <= 0) {
+                    alert('Yah, nyawamu habis! Kamu harus mengulang level ini.');
+                    this.resetLevel();
+                    return;
+                }
+            }
+            
+            this.updateUI();
+            this.elements.tombolAksiContainer.classList.add('hidden');
+            this.elements.tombolLanjut.classList.remove('hidden');
+        },
+        
+        showFeedback: function(isCorrect, explanation, fact) {
+            this.elements.areaUmpanBalik.classList.remove('benar', 'salah');
+            this.elements.areaUmpanBalik.classList.add(isCorrect ? 'benar' : 'salah');
+            this.elements.areaUmpanBalik.querySelector('h3').textContent = isCorrect ? 'Hebat! 🎉' : 'Coba Lagi! 🤔';
+            this.elements.penjelasanJawaban.innerHTML = explanation;
+            
+            if(fact) {
+                this.elements.faktaKeren.innerHTML = `<strong>💡 Fakta Keren:</strong> ${fact}`;
+                this.elements.faktaKerenContainer.classList.remove('hidden');
+            }
+        },
+        
+        clearFeedback: function() {
+            this.elements.areaUmpanBalik.classList.remove('benar', 'salah');
+            this.elements.areaUmpanBalik.querySelector('h3').textContent = 'Hasil Jawaban';
+            this.elements.penjelasanJawaban.textContent = 'Jawabanmu akan diperiksa di sini. Semoga berhasil!';
+            this.elements.faktaKerenContainer.classList.add('hidden');
+            this.elements.tombolLanjut.classList.add('hidden');
+        },
+
+        nextQuestion: function() {
+            this.state.progress.currentQuestionIndex++;
+            this.renderQuestion();
+        },
+        
+        giveHint: function() {
+            if (this.state.progress.crystals > 0) {
+                this.state.progress.crystals--;
+                alert(`Petunjuk: ${this.currentQuestion.hint}`);
+                this.updateUI();
+            } else {
+                alert('Kristal energimu tidak cukup untuk meminta petunjuk!');
+            }
+        },
+        
+        finishLevel: function() {
+            alert(`Selamat! Kamu telah menyelesaikan level ${this.config.levels.find(l => l.id === this.state.progress.currentLevelId).name}!`);
+            
+            // Update status level
+            this.state.progress.levels[this.state.progress.currentLevelId].status = 'completed';
+            // TODO: Hitung bintang berdasarkan nyawa sisa atau skor
+            this.state.progress.levels[this.state.progress.currentLevelId].stars = this.state.progress.lives;
+
+            // Buka level selanjutnya
+            const currentIndex = this.config.levels.findIndex(l => l.id === this.state.progress.currentLevelId);
+            if (currentIndex + 1 < this.config.levels.length) {
+                const nextLevelId = this.config.levels[currentIndex + 1].id;
+                this.state.progress.levels[nextLevelId].status = 'unlocked';
+            }
+
+            this.state.progress.currentLevelId = null;
+            this.elements.teksSoal.textContent = 'Pilih level selanjutnya untuk melanjutkan petualangan!';
+            this.elements.areaJawaban.innerHTML = '';
+            this.elements.tombolAksiContainer.classList.add('hidden');
+            
+            this.renderLevelList();
+            this.saveState();
+        },
+        
+        resetLevel: function() {
+            this.state.progress.lives = this.config.livesStart;
+            this.state.progress.currentQuestionIndex = 0;
+            this.updateUI();
+            this.renderQuestion();
+        }
+
+    };
+
+    // Mulai game saat halaman selesai dimuat
+    document.addEventListener('DOMContentLoaded', () => {
+        ArenaSains.init();
+    });
+
+    </script>
+</body>
+</html>
+�
